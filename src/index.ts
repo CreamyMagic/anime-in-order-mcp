@@ -7,6 +7,7 @@ import { z } from 'zod';
 const BASE_URL = (
   process.env.ANIME_IN_ORDER_BASE_URL || 'https://animeinorder.com'
 ).replace(/\/+$/, '');
+const API_KEY = (process.env.ANIME_IN_ORDER_API_KEY || '').trim();
 const REQUEST_TIMEOUT_MS = 15_000;
 
 type ApiEnvelope<T> = {
@@ -15,16 +16,30 @@ type ApiEnvelope<T> = {
   data?: T;
 };
 
-async function fetchJson<T>(path: string): Promise<T> {
+async function fetchJson<T>(
+  path: string,
+  options: { requireAuth?: boolean } = {}
+): Promise<T> {
+  if (options.requireAuth && !API_KEY) {
+    throw new Error(
+      'ANIME_IN_ORDER_API_KEY is not set. Request an API key at https://animeinorder.com/mcp'
+    );
+  }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+      'User-Agent': 'anime-in-order-mcp/1.0.0 (+https://animeinorder.com)',
+    };
+    if (API_KEY) {
+      headers.Authorization = `Bearer ${API_KEY}`;
+    }
+
     const response = await fetch(`${BASE_URL}${path}`, {
-      headers: {
-        Accept: 'application/json',
-        'User-Agent': 'anime-in-order-mcp/1.0.0 (+https://animeinorder.com)',
-      },
+      headers,
       signal: controller.signal,
     });
 
@@ -109,7 +124,7 @@ server.tool(
 
 server.tool(
   'get_anime_watch_order',
-  'Get the complete watch order for an anime franchise from Anime In Order, including recommended starter paths, release order, chronological order, completionist/custom routes, optional/skippable flags, and editorial notes.',
+  'Get the complete watch order for an anime franchise from Anime In Order, including recommended starter paths, release order, chronological order, completionist/custom routes, optional/skippable flags, and editorial notes. Requires ANIME_IN_ORDER_API_KEY.',
   {
     slug: z
       .string()
@@ -127,7 +142,9 @@ server.tool(
     const data = await fetchJson<{
       franchise: Record<string, unknown>;
       orders: Array<{ type?: string } & Record<string, unknown>>;
-    }>(`/api/anime/franchises/${encodeURIComponent(cleanSlug)}`);
+    }>(`/api/anime/franchises/${encodeURIComponent(cleanSlug)}`, {
+      requireAuth: true,
+    });
 
     const filteredOrders =
       orderType === 'all'
@@ -155,10 +172,12 @@ server.tool(
 
 server.tool(
   'list_anime_filler_lists',
-  'List all published arc-level anime filler skip guides available on Anime In Order (e.g. One Piece, Naruto/Boruto, Bleach, Black Clover, Fairy Tail, My Hero Academia, Dragon Ball Super).',
+  'List all published arc-level anime filler skip guides available on Anime In Order. Requires ANIME_IN_ORDER_API_KEY.',
   {},
   async () => {
-    const data = await fetchJson<Record<string, unknown>>('/api/anime/filler-lists');
+    const data = await fetchJson<Record<string, unknown>>('/api/anime/filler-lists', {
+      requireAuth: true,
+    });
 
     return {
       content: [
@@ -180,7 +199,7 @@ server.tool(
 
 server.tool(
   'get_anime_filler_list',
-  'Get an arc-level anime filler skip guide from Anime In Order, with episode ranges, skip/skim/worth-watching verdicts, mixed-episode warnings, and companion watch-order link.',
+  'Get an arc-level anime filler skip guide from Anime In Order, with episode ranges, skip/skim/worth-watching verdicts, mixed-episode warnings, and companion watch-order link. Requires ANIME_IN_ORDER_API_KEY.',
   {
     slug: z
       .string()
@@ -192,7 +211,8 @@ server.tool(
   async ({ slug }) => {
     const cleanSlug = normalizeSlug(slug, '-filler-list');
     const data = await fetchJson<Record<string, unknown>>(
-      `/api/anime/filler-lists/${encodeURIComponent(cleanSlug)}`
+      `/api/anime/filler-lists/${encodeURIComponent(cleanSlug)}`,
+      { requireAuth: true }
     );
 
     return {
