@@ -1,0 +1,51 @@
+{
+  "manifest_version": "0.3",
+  "name": "anime-in-order-mcp",
+  "display_name": "Anime In Order",
+  "version": "1.0.0",
+  "description": "Structured anime watch orders and arc-level filler skip guides for 50+ multi-season franchises.",
+  "author": {
+    "name": "Anime In Order",
+    "url": "https://animeinorder.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CreamyMagic/anime-in-order-mcp.git"
+  },
+  "homepage": "https://animeinorder.com/mcp",
+  "documentation": "https://animeinorder.com/mcp",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "dist/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/dist/index.js"],
+      "env": {
+        "ANIME_IN_ORDER_API_KEY": "${user_config.api_key}",
+        "ANIME_IN_ORDER_BASE_URL": "${user_config.base_url}"
+      }
+    }
+  },
+  "user_config": {
+    "api_key": {
+      "type": "string",
+      "title": "Anime In Order API Key",
+      "description": "Request an API key at https://animeinorder.com/mcp. Optional for search; required for full watch orders and filler lists.",
+      "sensitive": true,
+      "required": false
+    },
+    "base_url": {
+      "type": "string",
+      "title": "API Base URL",
+      "description": "Optional API base URL override.",
+      "default": "https://animeinorder.com",
+      "required": false
+    }
+  },
+  "compatibility": {
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
+}
