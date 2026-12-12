@@ -93,6 +93,7 @@ Install or reference the bundled skill at [`skills/anime-watch-order/SKILL.md`](
 ## Links
 
 - Website: [https://animeinorder.com](https://animeinorder.com)
+- MCP & Public API Docs: [https://animeinorder.com/mcp](https://animeinorder.com/mcp)
 - Browse All Watch Orders: [https://animeinorder.com/series](https://animeinorder.com/series)
 - Filler Skip Guides: [https://animeinorder.com/filler-list](https://animeinorder.com/filler-list)
 - LLM Index: [https://animeinorder.com/llms.txt](https://animeinorder.com/llms.txt)
